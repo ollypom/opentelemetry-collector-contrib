@@ -6,6 +6,7 @@ package ecsutil // import "github.com/open-telemetry/opentelemetry-collector-con
 // TaskMetadata defines task metadata for a task
 type TaskMetadata struct {
 	AvailabilityZone        string                   `json:"AvailabilityZone,omitempty"`
+	ClockDrift              *ClockDrift              `json:"ClockDrift,omitempty"`
 	Cluster                 string                   `json:"Cluster,omitempty"`
 	Containers              []ContainerMetadata      `json:"Containers,omitempty"`
 	EphemeralStorageMetrics *EphemeralStorageMetrics `json:"EphemeralStorageMetrics,omitempty"`
@@ -18,6 +19,13 @@ type TaskMetadata struct {
 	Revision                string                   `json:"Revision,omitempty"`
 	ServiceName             string                   `json:"ServiceName,omitempty"`
 	TaskARN                 string                   `json:"TaskARN,omitempty"`
+}
+
+// ClockDrift defines clock drift metrics for a Fargate task
+type ClockDrift struct {
+	ClockErrorBound            float64 `json:"ClockErrorBound,omitempty"`
+	ClockSynchronizationStatus string  `json:"ClockSynchronizationStatus,omitempty"`
+	ReferenceTimestamp         string  `json:"ReferenceTimestamp,omitempty"`
 }
 
 // EphemeralStorageMetrics defines ephemeral storage usage metrics for a Fargate task
@@ -43,6 +51,7 @@ type ContainerMetadata struct {
 	LogDriver     string            `json:"LogDriver,omitempty"`
 	LogOptions    LogOptions        `json:"LogOptions,omitzero"`
 	Networks      []Network         `json:"Networks,omitempty"`
+	Snapshotter   string            `json:"Snapshotter,omitempty"`
 	StartedAt     string            `json:"StartedAt,omitempty"`
 	Type          string            `json:"Type,omitempty"`
 }

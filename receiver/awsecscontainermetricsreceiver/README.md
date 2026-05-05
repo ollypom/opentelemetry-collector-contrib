@@ -115,7 +115,7 @@ service:
 ## Available Metrics
 Following is the full list of metrics emitted by this receiver.
 
-Task Level Metrics | Container Level Metrics | Unit 
+Task Level Metrics | Container Level Metrics | Unit
 ------------ | ------------- | --------------------
 ecs.task.memory.usage | container.memory.usage | Bytes
 ecs.task.memory.usage.max | container.memory.usage.max | Bytes
@@ -145,6 +145,7 @@ ecs.task.storage.read_bytes | container.storage.read_bytes| Bytes
 ecs.task.storage.write_bytes | container.storage.write_bytes | Bytes
 ecs.task.ephemeral_storage.utilized | | MiB
 ecs.task.ephemeral_storage.reserved | | MiB
+ecs.task.clock_drift.clock_error_bound | | Seconds
 
 
 ## Resource Attributes and Metrics Labels
@@ -165,16 +166,19 @@ aws.ecs.task.pull_started_at | aws.ecs.container.started_at
 aws.ecs.task.pull_stopped_at | aws.ecs.container.finished_at
 aws.ecs.task.known_status | aws.ecs.container.know_status
 aws.ecs.launch_type | aws.ecs.launch_type
+aws.ecs.task.clock_drift.clock_synchronization_status | aws.ecs.task.clock_drift.clock_synchronization_status
+aws.ecs.task.clock_drift.reference_timestamp | aws.ecs.task.clock_drift.reference_timestamp
 &nbsp; | aws.ecs.container.created_at
 &nbsp; | container.name
 &nbsp; | container.id
-&nbsp; | aws.ecs.docker.name 
+&nbsp; | aws.ecs.docker.name
 &nbsp; | container.image.tag
 &nbsp; | aws.ecs.container.image.id
 &nbsp; | aws.ecs.container.exit_code
+&nbsp; | aws.ecs.container.snapshotter
 
 ## Full Configuration Examples
-This receiver emits 54 unique metrics. Customer may not want to send all of them to destinations. Following sections will show full configuration files for filtering and transforming existing metrics with different processors/exporters. 
+This receiver emits 55 unique metrics. Customer may not want to send all of them to destinations. Following sections will show full configuration files for filtering and transforming existing metrics with different processors/exporters.
 
 ### 1. Full configuration for task level metrics
 The following example shows a full configuration to get most useful task level metrics. It uses `awsecscontainermetrics` receiver to collect all the resource usage metrics from ECS task metadata endpoint. It applies `filter` processor to select only 8 task-level metrics and update metric names using `metricstransform` processor. It also renames the resource attributes using `resource` processor which will be used as metric dimensions in the Amazon CloudWatch `awsemf` exporter. Finally, it sends the metrics to CloudWatch using `awsemf` exporter under the `/aws/ecs/containerinsights/{ClusterName}/performance` namespace where the `{ClusterName}` placeholder will be replaced with actual cluster name. Check the [AWS EMF Exporter](https://aws-otel.github.io/docs/getting-started/cloudwatch-metrics) documentation to see and explore the metrics in Amazon CloudWatch.
@@ -183,7 +187,7 @@ The following example shows a full configuration to get most useful task level m
 
 ```yaml
 receivers:
-  awsecscontainermetrics: # collect 54 metrics
+  awsecscontainermetrics: # collect 55 metrics
 
 processors:
   filter: # filter metrics
@@ -341,7 +345,7 @@ processors:
               from_attribute: container.name
               action: insert
             - key: container.name
-              action: delete                  
+              action: delete
 exporters:
     awsemf:
         namespace: ECS/ContainerInsights
@@ -352,9 +356,9 @@ exporters:
         dimension_rollup_option: NoDimensionRollup
         metric_declarations:
             - dimensions: [[ClusterName], [ClusterName, TaskDefinitionFamily]]
-              metric_name_selectors: 
-                - MemoryUtilized 
-                - MemoryReserved 
+              metric_name_selectors:
+                - MemoryUtilized
+                - MemoryReserved
                 - CpuUtilized
                 - CpuReserved
                 - NetworkRxBytes
@@ -363,7 +367,7 @@ exporters:
                 - StorageWriteBytes
             - dimensions: [[ClusterName], [ClusterName, TaskDefinitionFamily, ContainerName]]
               metric_name_selectors: [container.*]
-     
+
 service:
     pipelines:
         metrics:

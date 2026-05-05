@@ -43,9 +43,14 @@ func Test_ecsMetadata_fetchTask(t *testing.T) {
 	assert.Equal(t, "us-west-2a", fetchResp.AvailabilityZone)
 	assert.Equal(t, "1", fetchResp.Revision)
 	assert.Len(t, fetchResp.Containers, 3)
+	assert.Equal(t, "overlayfs", fetchResp.Containers[0].Snapshotter)
 	require.NotNil(t, fetchResp.EphemeralStorageMetrics)
 	assert.Equal(t, int64(500), fetchResp.EphemeralStorageMetrics.Utilized)
 	assert.Equal(t, int64(21000), fetchResp.EphemeralStorageMetrics.Reserved)
+	require.NotNil(t, fetchResp.ClockDrift)
+	assert.InDelta(t, 0.44391449999999993, fetchResp.ClockDrift.ClockErrorBound, 1e-10)
+	assert.Equal(t, "SYNCHRONIZED", fetchResp.ClockDrift.ClockSynchronizationStatus)
+	assert.Equal(t, "2023-05-16T10:35:39Z", fetchResp.ClockDrift.ReferenceTimestamp)
 }
 
 func Test_ecsMetadata_fetchContainer(t *testing.T) {

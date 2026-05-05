@@ -82,6 +82,29 @@ func TestContainerResourceForStoppedContainer(t *testing.T) {
 	verifyAttributeMap(t, expected, attrMap)
 }
 
+func TestContainerResourceWithSnapshotter(t *testing.T) {
+	cm := &ecsutil.ContainerMetadata{
+		ContainerName: "container-1",
+		DockerID:      "001",
+		DockerName:    "docker-container-1",
+		Image:         "nginx:v1.0",
+		ImageID:       "sha256:8cf1bfb43ff5d9b05af9b6b63983440f137",
+		CreatedAt:     "2020-07-30T22:12:29.837074927Z",
+		StartedAt:     "2020-07-30T22:12:31.153459485Z",
+		KnownStatus:   "RUNNING",
+		Snapshotter:   "overlayfs",
+	}
+
+	r := containerResource(cm, zap.NewNop())
+	require.NotNil(t, r)
+	attrMap := r.Attributes()
+	require.Equal(t, 10, attrMap.Len())
+
+	snapshotterVal, found := attrMap.Get(attributeContainerSnapshotter)
+	require.True(t, found)
+	require.Equal(t, "overlayfs", snapshotterVal.Str())
+}
+
 func TestTaskResource(t *testing.T) {
 	tm := ecsutil.TaskMetadata{
 		Cluster:          "cluster-1",

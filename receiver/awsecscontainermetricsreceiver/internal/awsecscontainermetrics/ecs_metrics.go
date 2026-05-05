@@ -38,4 +38,6 @@ type ECSMetrics struct {
 
 	EphemeralStorageUtilized int64
 	EphemeralStorageReserved int64
+
+	ClockErrorBound float64
 }

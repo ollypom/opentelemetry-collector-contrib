@@ -38,6 +38,9 @@ func containerResource(cm *ecsutil.ContainerMetadata, logger *zap.Logger) pcommo
 	if cm.ExitCode != nil {
 		resource.Attributes().PutInt(attributeContainerExitCode, *cm.ExitCode)
 	}
+	if cm.Snapshotter != "" {
+		resource.Attributes().PutStr(attributeContainerSnapshotter, cm.Snapshotter)
+	}
 	return resource
 }
 
@@ -71,6 +74,13 @@ func taskResource(tm ecsutil.TaskMetadata) pcommon.Resource {
 
 	resource.Attributes().PutStr(string(conventions.CloudRegionKey), region)
 	resource.Attributes().PutStr(string(conventions.CloudAccountIDKey), accountID)
+
+	if tm.ClockDrift != nil {
+		resource.Attributes().PutStr(attributeClockDriftClockSynchronizationStatus, tm.ClockDrift.ClockSynchronizationStatus)
+		if tm.ClockDrift.ReferenceTimestamp != "" {
+			resource.Attributes().PutStr(attributeClockDriftReferenceTimestamp, tm.ClockDrift.ReferenceTimestamp)
+		}
+	}
 
 	return resource
 }

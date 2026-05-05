@@ -51,6 +51,9 @@ func (acc *metricDataAccumulator) getMetricsData(containerStatsMap map[string]*C
 		taskMetrics.EphemeralStorageUtilized = metadata.EphemeralStorageMetrics.Utilized
 		taskMetrics.EphemeralStorageReserved = metadata.EphemeralStorageMetrics.Reserved
 	}
+	if metadata.ClockDrift != nil {
+		taskMetrics.ClockErrorBound = metadata.ClockDrift.ClockErrorBound
+	}
 	acc.accumulate(convertToOTLPMetrics(taskPrefix, taskMetrics, taskResource, timestamp))
 }
 

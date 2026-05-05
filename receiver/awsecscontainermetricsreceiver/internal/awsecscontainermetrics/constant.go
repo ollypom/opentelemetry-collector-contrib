@@ -20,6 +20,11 @@ const (
 	attributeContainerFinishedAt  = "aws.ecs.container.finished_at"
 	attributeContainerKnownStatus = "aws.ecs.container.know_status"
 	attributeContainerExitCode    = "aws.ecs.container.exit_code"
+	attributeContainerSnapshotter = "aws.ecs.container.snapshotter"
+
+	attributeClockDriftClockErrorBound            = "aws.ecs.task.clock_drift.clock_error_bound"
+	attributeClockDriftClockSynchronizationStatus = "aws.ecs.task.clock_drift.clock_synchronization_status"
+	attributeClockDriftReferenceTimestamp         = "aws.ecs.task.clock_drift.reference_timestamp"
 
 	cpusInVCpu = 1024
 	bytesInMiB = 1024 * 1024
@@ -60,6 +65,8 @@ const (
 
 	attributeEphemeralStorageUtilized = "ephemeral_storage.utilized"
 	attributeEphemeralStorageReserved = "ephemeral_storage.reserved"
+
+	attributeClockErrorBound = "clock_drift.clock_error_bound"
 
 	attributeDuration = "duration"
 

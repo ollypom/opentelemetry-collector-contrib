@@ -53,6 +53,7 @@ func convertToOTLPMetrics(prefix string, m ECSMetrics, r pcommon.Resource, times
 	if prefix == taskPrefix {
 		appendIntGauge(prefix+attributeEphemeralStorageUtilized, unitMiB, m.EphemeralStorageUtilized, timestamp, ilms.AppendEmpty())
 		appendIntGauge(prefix+attributeEphemeralStorageReserved, unitMiB, m.EphemeralStorageReserved, timestamp, ilms.AppendEmpty())
+		appendDoubleGauge(prefix+attributeClockErrorBound, unitSecond, m.ClockErrorBound, timestamp, ilms.AppendEmpty())
 	}
 
 	return md

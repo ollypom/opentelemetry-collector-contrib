@@ -39,11 +39,12 @@ func TestConvertToOTMetricsTaskLevel(t *testing.T) {
 	m.CPUTotalUsage = 100
 	m.EphemeralStorageUtilized = 500
 	m.EphemeralStorageReserved = 21000
+	m.ClockErrorBound = 0.44391449999999993
 
 	resource := pcommon.NewResource()
 	md := convertToOTLPMetrics(taskPrefix, m, resource, timestamp)
-	// Task level has 26 base metrics + 2 ephemeral storage metrics = 28
-	require.Equal(t, 28, md.ResourceMetrics().At(0).ScopeMetrics().Len())
+	// Task level has 26 base metrics + 2 ephemeral storage metrics + 1 clock drift metric = 29
+	require.Equal(t, 29, md.ResourceMetrics().At(0).ScopeMetrics().Len())
 	assert.Contains(t, md.ResourceMetrics().At(0).SchemaUrl(), "https://opentelemetry.io/schemas/")
 
 	scopeMetrics := md.ResourceMetrics().At(0).ScopeMetrics()
@@ -64,6 +65,11 @@ func TestConvertToOTMetricsTaskLevel(t *testing.T) {
 	require.True(t, ok, "expected metric %s to exist", taskPrefix+attributeEphemeralStorageReserved)
 	assert.Equal(t, unitMiB, reserved.Unit())
 	assert.Equal(t, int64(21000), reserved.Gauge().DataPoints().At(0).IntValue())
+
+	clockError, ok := metricsByName[taskPrefix+attributeClockErrorBound]
+	require.True(t, ok, "expected metric %s to exist", taskPrefix+attributeClockErrorBound)
+	assert.Equal(t, unitSecond, clockError.Unit())
+	assert.InDelta(t, 0.44391449999999993, clockError.Gauge().DataPoints().At(0).DoubleValue(), 1e-10)
 }
 
 func TestIntGauge(t *testing.T) {
